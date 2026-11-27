@@ -16,10 +16,10 @@ import java.util.*
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val schedule: Schedule? = intent.getParcel(EXTRA_SCHEDULE_PARCEL)
+        val schedule = intent.getParcel<Schedule>(EXTRA_SCHEDULE_PARCEL) ?: return
         val notification = NotificationService(context)
 
-        notification.showNotification(schedule as Schedule)
+        notification.showNotification(schedule)
     }
 
     fun setSchedule(context: Context, schedule: Schedule) {
@@ -40,7 +40,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val alarmService = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-        alarmService.setExactAndAllowWhileIdle(
+        alarmService.setAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
             wakeUpTime,
             pendingIntent

@@ -22,3 +22,46 @@ PetCare merupakan sebuah aplikasi android yang memungkinkan pengguna untuk berin
 
 
 
+
+## Build locally
+
+Use JDK 17 and install Android SDK Platform 36 in Android Studio. Set
+`ANDROID_HOME` or create an Android Studio `local.properties` with `sdk.dir`.
+Download `google-services.json` from the Firebase project for
+`com.example.petcare` and place it in `app/`. Enable the app's Firebase
+providers and register the signing certificate fingerprints used for Google
+Sign-In.
+
+On Windows:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintRelease
+```
+
+Set these properties in your user-level Gradle `gradle.properties` or pass them
+with `-P`:
+
+- `PETCARE_MAPBOX_TOKEN` supplies a dedicated public Mapbox token for nearby pet
+  shop search. Set it outside the repository. The token is packaged in the APK.
+- `PETCARE_MAPS_API_KEY` supplies the Android-restricted Maps SDK key.
+- `PETCARE_PRIVACY_POLICY_URL` adds a link to the public privacy policy in Profile.
+- `PETCARE_ACCOUNT_DELETION_URL` adds a link to the public account and data
+  deletion request form in Profile. The operator must verify and fulfill requests
+  against the production data stores.
+
+## Before submitting to Google Play
+
+- Generate a signed Android App Bundle using Android Studio and the app's upload
+  key. For an existing listing, verify the application ID and use a version code
+  higher than every version previously uploaded.
+- Publish the privacy policy and deletion request page, configure both URLs
+  above, and enter them in Play Console. Complete Data safety using the actual
+  production Firebase, Maps, and app data flows.
+- The public Story and comment features require terms acceptance before
+  posting, in-app reporting of people and content, user blocking, and an active
+  moderation process. These still need to be implemented before publishing
+  those features.
+- Test sign-in, profile updates, stories, nearby shops, and reminders on an
+  Android 16 device with production configuration. Reminders use inexact alarms
+  and can arrive later than requested. Story sharing sends the story text
+  through the share sheet. Shareable links would need a hosted HTTPS destination.

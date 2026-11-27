@@ -14,7 +14,6 @@ import androidx.navigation.findNavController
 import androidx.navigation.ui.setupWithNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.example.petcare.BuildConfig
 import com.example.petcare.R
 import com.example.petcare.ViewModelFactory
 import com.example.petcare.data.stori.Story
@@ -25,7 +24,6 @@ import com.example.petcare.helper.capitalizeWords
 import com.example.petcare.helper.showToast
 import com.example.petcare.ui.main.story.comment.CommentFragment
 import com.example.petcare.utils.DateFormatter
-import com.example.petcare.utils.ShareLink
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 
@@ -73,10 +71,11 @@ class DetailFragment : Fragment() {
         }
     }
 
-    private fun setUpView(data: Story?) {
-        _binding?.username?.text = data?.name
-        _binding?.description?.text = data?.description
-        _binding?.date?.text = DateFormatter.formatterDate(data?.createdAt!!)
+    private fun setUpView(story: Story?) {
+        val data = story ?: return
+        _binding?.username?.text = data.name
+        _binding?.description?.text = data.description
+        _binding?.date?.text = data.createdAt?.let(DateFormatter::formatterDate).orEmpty()
         if (data.share == 0 || data.share ==1){
             _binding?.countShare?.text = buildString {
                 append(data.share.toString())
@@ -177,41 +176,36 @@ class DetailFragment : Fragment() {
         }
 
         _binding?.share?.setOnClickListener {
-            ShareLink.generateShareLink(
-                deepLink = "${BuildConfig.PREFIX}/post/${data.postId}".toUri(),
-                previewImgLink = data.urlImg!!.toUri()
-            ){generateLink->
-                try {
-                    val intentShare = Intent(Intent.ACTION_SEND)
-                    intentShare.type = "text/plan"
-                    intentShare.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.extra_subject_share))
-                    val body: String =
-                        "\n" + data.name!!.capitalizeWords() +"\n" + getString(R.string.extra_body_share) + "\n" +  generateLink + "\n"
-                    intentShare.putExtra(Intent.EXTRA_TEXT, body)
-                    startActivity(Intent.createChooser(intentShare, "Share with: "))
+            try {
+                val intentShare = Intent(Intent.ACTION_SEND)
+                intentShare.type = "text/plain"
+                intentShare.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.extra_subject_share))
+                val body: String =
+                    "\n" + data.name.orEmpty().capitalizeWords() +"\n" + getString(R.string.extra_body_share) + "\n" +  data.description.orEmpty() + "\n"
+                intentShare.putExtra(Intent.EXTRA_TEXT, body)
+                startActivity(Intent.createChooser(intentShare, "Share with: "))
 
-                    //? update data share
-                    val shareCount = data.share + 1
-                    lifecycleScope.launch {
-                        viewModel.addSharePost(data.postId, shareCount).observe(viewLifecycleOwner){result->
-                            when(result){
-                                is Async.Loading -> {
-                                    handleLoading(true)
-                                }
-                                is Async.Error -> {
-                                    handleLoading(false)
-                                    context?.showToast(result.error)
-                                }
-                                is Async.Success -> {
-                                    handleLoading(false)
-                                    getDetail(data.postId)
-                                }
+                //? update data share
+                val shareCount = data.share + 1
+                lifecycleScope.launch {
+                    viewModel.addSharePost(data.postId, shareCount).observe(viewLifecycleOwner){result->
+                        when(result){
+                            is Async.Loading -> {
+                                handleLoading(true)
+                            }
+                            is Async.Error -> {
+                                handleLoading(false)
+                                context?.showToast(result.error)
+                            }
+                            is Async.Success -> {
+                                handleLoading(false)
+                                getDetail(data.postId)
                             }
                         }
                     }
-                }catch (e: Exception){
-                    showToast("cannot, share")
                 }
+            }catch (e: Exception){
+                showToast("cannot, share")
             }
         }
     }

@@ -167,7 +167,13 @@ class PetShopListFragment : Fragment() {
                 .title(getString(R.string.your_location))
         )
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(startLocation, 17f))
-        viewModel.getPetShopList(location.latitude, location.longitude, getString(R.string.mapbox_token))
+        val mapboxToken = getString(R.string.mapbox_token)
+        if (mapboxToken.isBlank()) {
+            showLoading(false)
+            showToast(getString(R.string.pet_shop_token_missing))
+            return
+        }
+        viewModel.getPetShopList(location.latitude, location.longitude, mapboxToken)
     }
 
     private fun showLoading(isLoading: Boolean) {

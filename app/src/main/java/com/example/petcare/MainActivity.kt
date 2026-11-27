@@ -5,7 +5,11 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.datastore.core.DataStore
@@ -35,7 +39,16 @@ class MainActivity : AppCompatActivity() {
         Log.e(TAG, "onCreate: ACTIVITY")
 
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val safeArea = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            view.updatePadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
 
         if (Firebase.auth.currentUser != null) {
             scheduleViewModel.setHasLogin()
@@ -47,10 +60,6 @@ class MainActivity : AppCompatActivity() {
         val navController = navHostFragment.navController
         binding.bottomNavbar.setupWithNavController(navController)
 
-        //?deeplink to specified fragment
-        if (intent.data?.toString()?.contains(BuildConfig.PREFIX) == true) {
-            navHostFragment.navController.navigate(R.id.action_story)
-        }
 
 
         navController.addOnDestinationChangedListener { _, destination: NavDestination, _ ->

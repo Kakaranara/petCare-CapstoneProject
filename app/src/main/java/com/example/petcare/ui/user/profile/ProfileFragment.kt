@@ -1,6 +1,9 @@
 package com.example.petcare.ui.user.profile
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
+import androidx.core.net.toUri
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -29,9 +32,6 @@ class ProfileFragment : Fragment(), View.OnClickListener {
     private val scheduleViewModel by activityViewModels<ScheduleViewModel>() {
         ScheduleVMFactory(SchedulePreferences(requireActivity().scheduleDataStore))
     }
-
-    //? other list menu item (check enum OtherMenu in constant package)
-    private val listMenuArray: Array<String> = OtherMenu.values().map { it.string }.toTypedArray()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -63,26 +63,38 @@ class ProfileFragment : Fragment(), View.OnClickListener {
     }
 
     private fun setOtherList() {
-        val adapter = ArrayAdapter(
-            requireActivity(),
-            android.R.layout.simple_list_item_1,
-            listMenuArray
-        )
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions.add(OtherMenu.PetShop.string to {
+            val go = ProfileFragmentDirections.actionActionProfileToPetShopListFragment()
+            findNavController().navigate(go)
+        })
+        addWebAction(actions, R.string.privacy_policy, R.string.release_privacy_policy_url)
+        addWebAction(actions, R.string.request_account_deletion, R.string.release_account_deletion_url)
+        actions.add(OtherMenu.Logout.string to { logout() })
 
-        binding.listView.adapter = adapter
+        binding.listView.adapter = ArrayAdapter(
+            requireActivity(), android.R.layout.simple_list_item_1, actions.map { it.first }
+        )
         binding.listView.setOnItemClickListener { _, _, position, _ ->
-            //? Other Menu -> List that appear below profile image
-            when (listMenuArray[position]) {
-                OtherMenu.PetShop.string -> {
-                    val go = ProfileFragmentDirections.actionActionProfileToPetShopListFragment()
-                    findNavController().navigate(go)
-                }
-                OtherMenu.Logout.string -> {
-                    logout()
-                    showToast("LOGOUT")
-                }
-            }
+            actions[position].second()
         }
+    }
+
+    private fun addWebAction(
+        actions: MutableList<Pair<String, () -> Unit>>,
+        label: Int,
+        url: Int
+    ) {
+        val uri = getString(url).toUri()
+        if (uri.scheme != "https" || uri.host.isNullOrBlank()) return
+
+        actions.add(getString(label) to {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, uri))
+            } catch (_: ActivityNotFoundException) {
+                showToast(getString(R.string.no_browser_available))
+            }
+        })
     }
 
     private fun logout() {

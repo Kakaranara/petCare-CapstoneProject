@@ -1,6 +1,10 @@
 package com.example.petcare.service
 
+import android.Manifest
 import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
@@ -17,8 +21,13 @@ class NotificationService(private val context: Context) {
     private val dateFormat = SimpleDateFormat("HH:mm a", Locale.getDefault())
 
     fun showNotification(schedule: Schedule) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+                context, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        val dateTime = dateFormat.format(schedule.time!!)
+        val dateTime = dateFormat.format(schedule.time ?: return)
         val title = "${schedule.name?.ifEmpty { "No Title" }} - ${schedule.category}"
 
         val pendingIntent = NavDeepLinkBuilder(context)
@@ -34,8 +43,8 @@ class NotificationService(private val context: Context) {
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
 
-        val postScript = schedule.postScript!!
-        val desc = schedule.description!!
+        val postScript = schedule.postScript.orEmpty()
+        val desc = schedule.description.orEmpty()
 
         if (postScript.isNotEmpty() || desc.isNotEmpty()) {
             val postScriptShow = if (postScript.isNotEmpty()) {
@@ -46,7 +55,7 @@ class NotificationService(private val context: Context) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(addition))
         }
 
-        manager.notify(schedule.id!!, builder.build())
+        manager.notify(schedule.id ?: return, builder.build())
     }
 
     companion object {

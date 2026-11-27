@@ -1,15 +1,7 @@
 package com.example.petcare.utils
 
 import android.content.Context
-import android.net.Uri
 import android.os.Environment
-import com.example.petcare.BuildConfig
-import com.google.firebase.dynamiclinks.DynamicLink
-import com.google.firebase.dynamiclinks.FirebaseDynamicLinks
-import com.google.firebase.dynamiclinks.ktx.androidParameters
-import com.google.firebase.dynamiclinks.ktx.dynamicLinks
-import com.google.firebase.dynamiclinks.ktx.shortLinkAsync
-import com.google.firebase.ktx.Firebase
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -63,57 +55,4 @@ object GeneratePostId{
     fun postIdRandom(): String = kotlin.collections.List(20){
         (('a'..'z') + ('A'..'Z') + ('0'..'9')).random()
     }.joinToString("")
-}
-
-
-object ShareLink{
-    fun generateShareLink(
-        deepLink: Uri,
-        previewImgLink: Uri,
-        getShareableLink: (String) -> Unit ={}
-    ){
-        val dynamicLink = FirebaseDynamicLinks.getInstance().createDynamicLink().run {
-            //? to get link parameter
-            link = deepLink
-
-            //?domain prefix is domain name on dynamic link firebase dashboard
-            domainUriPrefix = BuildConfig.PREFIX
-
-            //?pass preview image here
-            setSocialMetaTagParameters(
-                DynamicLink.SocialMetaTagParameters.Builder()
-                    .setImageUrl(previewImgLink)
-                    .build()
-            )
-
-            androidParameters {
-                build()
-            }
-
-            buildDynamicLink()
-
-        }
-
-        val shortLinkTask = Firebase.dynamicLinks.shortLinkAsync {
-            link = deepLink
-            domainUriPrefix = BuildConfig.PREFIX
-
-            //?pass preview image here
-            setSocialMetaTagParameters(
-                DynamicLink.SocialMetaTagParameters.Builder()
-                    .setImageUrl(previewImgLink)
-                    .build()
-            )
-
-            androidParameters {
-                build()
-            }
-
-            buildDynamicLink()
-
-        }.addOnSuccessListener {
-            getShareableLink.invoke(it.shortLink.toString())
-        }
-
-    }
 }

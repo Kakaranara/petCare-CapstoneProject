@@ -1,6 +1,11 @@
 package com.example.petcare.ui.main.schedule.edit
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,8 +32,17 @@ class EditScheduleFragment : Fragment(), View.OnClickListener,
     private val viewModel by viewModels<EditScheduleViewModel>()
     private val args: EditScheduleFragmentArgs by navArgs()
 
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         binding.editScheduleToolbar.setupWithNavController(findNavController())
         binding.btnAddDate.setOnClickListener(this)
         binding.btnAddTime.setOnClickListener(this)

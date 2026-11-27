@@ -6,14 +6,12 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
-import com.example.petcare.BuildConfig
 import com.example.petcare.R
 import com.example.petcare.data.stori.Story
 import com.example.petcare.databinding.StoryItemLayoutBinding
@@ -22,7 +20,6 @@ import com.example.petcare.ui.main.story.comment.CommentFragment
 import com.example.petcare.ui.main.story.detail.DetailFragment
 import com.example.petcare.ui.main.story.profile.ProfileUserFragment
 import com.example.petcare.utils.DateFormatter
-import com.example.petcare.utils.ShareLink
 import com.google.firebase.auth.FirebaseAuth
 
 class StoryAdapter(private val onItemLiked: (Story) -> Unit, private val onItemShared: (Story) -> Unit): ListAdapter<Story, StoryAdapter.StoryViewHolder>(DIFF_CALLBACK) {
@@ -70,27 +67,22 @@ class StoryAdapter(private val onItemLiked: (Story) -> Unit, private val onItemS
         }
 
         holder.binding.share.setOnClickListener {
-            ShareLink.generateShareLink(
-                deepLink = "${BuildConfig.PREFIX}/post/${data.postId}".toUri(),
-                previewImgLink = data.urlImg!!.toUri()
-            ){generateLink->
-                try {
-                    val intentShare = Intent(Intent.ACTION_SEND)
-                    intentShare.type = "text/plan"
-                    intentShare.putExtra(Intent.EXTRA_SUBJECT, "Ada yang baru nihh ->")
-                    val body: String =
-                        "\n" + data.name!!.capitalizeWords() +"\n" + "Share post on PetCare App" + "\n" +  generateLink + "\n"
-                    intentShare.putExtra(Intent.EXTRA_TEXT, body)
-                    if (it.context != null){
-                        it.context.startActivity(Intent.createChooser(intentShare, "Share with: "))
-                    }
-
-                    //?set onClicked
-                    onItemShared(data)
-
-                }catch (e: Exception){
-                   Log.e("StoryFragmentAdapter", "onFailure: ${e.message.toString()}")
+            try {
+                val intentShare = Intent(Intent.ACTION_SEND)
+                intentShare.type = "text/plain"
+                intentShare.putExtra(Intent.EXTRA_SUBJECT, "Ada yang baru nihh ->")
+                val body: String =
+                    "\n" + data.name.orEmpty().capitalizeWords() +"\n" + "Share post on PetCare App" + "\n" +  data.description.orEmpty() + "\n"
+                intentShare.putExtra(Intent.EXTRA_TEXT, body)
+                if (it.context != null){
+                    it.context.startActivity(Intent.createChooser(intentShare, "Share with: "))
                 }
+
+                //?set onClicked
+                onItemShared(data)
+
+            }catch (e: Exception){
+               Log.e("StoryFragmentAdapter", "onFailure: ${e.message.toString()}")
             }
         }
     }

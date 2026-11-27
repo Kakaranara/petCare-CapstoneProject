@@ -100,10 +100,9 @@ class AllNewsFragment : Fragment() {
         binding.apply {
             recyclerNews.layoutManager = LinearLayoutManager(requireActivity())
             recyclerNews.adapter = newsAdapter
+            carouselNews.layoutManager =
+                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             carouselNews.adapter = carouselNewsAdapter
-            carouselNews.setAlpha(true)
-            carouselNews.setInfinite(true)
-            carouselNews.setIsScrollingEnabled(true)
         }
 
         carouselNewsAdapter.setOnItemClickCallback(object :NewsAdapter.OnItemClickCallback {

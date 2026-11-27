@@ -67,7 +67,6 @@
     <string name="description">Description</string>
     <string name="activity_name">Activity Name</string>
     <string name="another">Another</string>
-    <string name="mapbox_token">pk.eyJ1IjoiZGFyZW5ubm4xMjMiLCJhIjoiY2xiN2p5eXl1MDgyMjNub2Y3dGJldmF5ayJ9.qJd7TsmIIbXdLTfKx4DelA</string>
     <string name="see_all_map">See All Map</string>
     <string name="no_permission">Not getting permission</string>
     <string name="nearby_pet_shop">Nearby Pet Shop</string>
@@ -81,4 +80,8 @@
     <string name="pet_shop_name">Pet Shop Name</string>
     <string name="pet_shop_address">Pet Shop Address</string>
     <string name="style_map_error">Style parsing failed</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="request_account_deletion">Request account deletion</string>
+    <string name="no_browser_available">No browser is available.</string>
+    <string name="pet_shop_token_missing">Nearby pet shop search is unavailable in this build.</string>
 </resources>
